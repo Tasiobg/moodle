@@ -157,7 +157,7 @@ final class utils_test extends \advanced_testcase {
     ): void {
         $this->setUser($this->users[2]);
         // Set up the provider with the required action config.
-        $this->create_ai_provider($actionstouse, \aiprovider_openai\provider::class);
+        $this->create_ai_provider($actionstouse, \aiprovider_openai\provider::class, disableunconfiguredactions: true);
         set_config('enabled', 1, 'aiplacement_editor');
 
         // Enable the actions and check the count.
