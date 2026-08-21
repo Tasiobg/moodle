@@ -17,6 +17,7 @@
 namespace core_ai;
 
 use core\exception\coding_exception;
+use core_ai\aimodel\model_capability;
 use core_ai\aiactions\base;
 use core_ai\aiactions\explain_text;
 use core_ai\aiactions\generate_image;
@@ -136,23 +137,33 @@ class manager {
      *
      * @param array $actions An array of fully qualified action class names.
      * @param bool $enabledonly If true, only return enabled providers.
+     * @param bool $initialiseactionconfig Whether to initialise default action settings.
      * @return array An array of provider instances indexed by action name.
      */
-    public function get_providers_for_actions(array $actions, bool $enabledonly = false): array {
+    public function get_providers_for_actions(
+        array $actions,
+        bool $enabledonly = false,
+        bool $initialiseactionconfig = true,
+    ): array {
         $providers = [];
-        $instances = $this->get_sorted_providers();
+        $instances = $this->get_sorted_providers($initialiseactionconfig);
         foreach ($actions as $action) {
             $providers[$action] = [];
             foreach ($instances as $instance) {
-                // Check the plugin is enabled and the provider is configured before making the action available.
-                if ($enabledonly && (!$instance->enabled
-                        || !$this->is_action_enabled($instance->provider, $action, $instance->id))
-                        || $enabledonly && !$instance->is_provider_configured()) {
+                if ($enabledonly && (!$instance->enabled || !$instance->is_provider_configured())) {
                     continue;
                 }
-                if (in_array($action, $instance->get_action_list())) {
-                    $providers[$action][] = $instance;
+
+                if (!in_array($action, $instance->get_action_list(), true)) {
+                    continue;
                 }
+
+                // Missing settings default to enabled for actions added after this provider was configured.
+                if ($enabledonly && !($instance->actionconfig[$action]['enabled'] ?? true)) {
+                    continue;
+                }
+
+                $providers[$action][] = $instance;
             }
         }
         return $providers;
@@ -168,12 +179,36 @@ class manager {
      * @return responses\response_base The result of the action.
      */
     protected function call_action_provider(provider $provider, base $action): responses\response_base {
-        $classname = 'process_' . $action::get_basename();
-        $classpath = substr($provider::class, 0, strpos($provider::class, '\\') + 1);
-        $processclass = $classpath . $classname;
+        $capabilities = $action::required_model_capabilities();
+        if ($capabilities === []) {
+            throw new coding_exception('AI action does not declare any capabilities: ' . $action::class);
+        }
+
+        $processclass = self::get_action_processor_class($provider, $capabilities);
         $processor = new $processclass($provider, $action);
 
         return $processor->process($action);
+    }
+
+    /**
+     * Get the provider processor class for the given action capabilities.
+     *
+     * Mixed text-and-image actions are treated as text generators for now.
+     *
+     * @param provider $provider The provider to call.
+     * @param model_capability[] $capabilities The action model capabilities.
+     * @return string The processor class name.
+     */
+    private static function get_action_processor_class(provider $provider, array $capabilities): string {
+        if (in_array(model_capability::OUTPUT_TEXT, $capabilities, true)) {
+            return model_capability::OUTPUT_TEXT->get_processor_class($provider);
+        }
+
+        if (in_array(model_capability::OUTPUT_IMAGE, $capabilities, true)) {
+            return model_capability::OUTPUT_IMAGE->get_processor_class($provider);
+        }
+
+        throw new coding_exception('No supported output capability found for AI action.');
     }
 
     /**
@@ -185,7 +220,7 @@ class manager {
      * @return responses\response_base The result of the action.
      */
     public function process_action(base $action): responses\response_base {
-        // Get the action response_base class name.
+        // Get the action response class name.
         $actionname = $action::class;
         $responseclassname = $action::get_response_classname();
 
@@ -394,6 +429,13 @@ class manager {
             throw new coding_exception("Action class does not exist or is not valid: {$actionclass}");
         }
 
+        if (str_contains($plugin, 'aiprovider')) {
+            $providerclass = self::get_ai_plugin_classname($plugin);
+            if (!in_array($actionclass, $providerclass::get_action_list(), true)) {
+                throw new coding_exception('Action is not supported by provider: ' . $actionclass);
+            }
+        }
+
         $oldvalue = $this->is_action_enabled($plugin, $actionclass, $instanceid);
 
         // Check if we are setting an action for a provider or placement.
@@ -524,7 +566,7 @@ class manager {
      */
     public function is_action_available(string $actionclass): bool {
         // Only enabled and configured provider instances that have the action enabled are returned.
-        $providers = $this->get_providers_for_actions([$actionclass], true);
+        $providers = $this->get_providers_for_actions([$actionclass], true, false);
         return !empty($providers[$actionclass]);
     }
 
@@ -601,14 +643,15 @@ class manager {
      * any records where the provider class does not exist.
      *
      * @param null|array $filter The database filter to apply when fetching provider records.
+     * @param bool $initialiseactionconfig Whether to initialise default action settings.
      * @return array An array of instantiated provider objects.
      */
-    public function get_provider_instances(?array $filter = null): array {
+    public function get_provider_instances(?array $filter = null, bool $initialiseactionconfig = true): array {
         // Filter out any null values from the array (providers that couldn't be instantiated).
         return array_filter(
             // Apply a callback function to each provider record to instantiate the provider.
             array_map(
-                function ($record): ?provider {
+                function ($record) use ($initialiseactionconfig): ?provider {
                     // Check if the provider class specified in the record exists.
                     if (!class_exists($record->provider)) {
                         // Log a debugging message if the provider class is not found.
@@ -620,13 +663,29 @@ class manager {
                         return null;
                     }
 
-                    // Instantiate the provider class with the record's data.
+                    // Skip form-backed defaults when checking availability, but retain default-enabled actions.
+                    $actionconfig = $record->actionconfig;
+                    if (!$initialiseactionconfig) {
+                        $storedactionconfig = $actionconfig === '' ? [] : json_decode($actionconfig, true);
+                        if (!is_array($storedactionconfig)) {
+                            $storedactionconfig = [];
+                        }
+                        $providerclass = $record->provider;
+                        foreach ($providerclass::get_action_list() as $actionclass) {
+                            $storedactionconfig[$actionclass] ??= [
+                                'enabled' => true,
+                                'settings' => [],
+                            ];
+                        }
+                        $actionconfig = json_encode($storedactionconfig);
+                    }
+
                     return new $record->provider(
                         enabled: $record->enabled,
                         id: $record->id,
                         name: $record->name,
                         config: $record->config,
-                        actionconfig: $record->actionconfig,
+                        actionconfig: $actionconfig,
                     );
                 },
                 // Retrieve the provider records from the database with the optional filter.
@@ -743,10 +802,11 @@ class manager {
     /**
      * Get the configured ai providers from the manager.
      *
+     * @param bool $initialiseactionconfig Whether to initialise default action settings.
      * @return array
      */
-    public function get_sorted_providers(): array {
-        $unsorted = $this->get_provider_instances();
+    public function get_sorted_providers(bool $initialiseactionconfig = true): array {
+        $unsorted = $this->get_provider_instances(initialiseactionconfig: $initialiseactionconfig);
         $orders = $this->sort_providers_by_order($unsorted);
         $sortedplugins = [];
 
