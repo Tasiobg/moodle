@@ -23,6 +23,22 @@ namespace aiprovider_gemini;
  * @copyright  2025 University of Ferrara, Italy
  * @author     Andrea Bertelli <andrea.bertelli@unife.it>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @deprecated since Moodle 6.0 MDL-89359. Use process_generate_text instead.
  */
+#[\core\attribute\deprecated(
+    replacement: process_generate_text::class,
+    since: '6.0',
+    mdl: 'MDL-89359',
+)]
 class process_summarise_text extends process_generate_text {
+    /**
+     * Class constructor.
+     *
+     * @param \core_ai\provider $provider The provider that will process the action.
+     * @param \core_ai\aiactions\base $action The action to process.
+     */
+    public function __construct(\core_ai\provider $provider, \core_ai\aiactions\base $action) {
+        \core\deprecation::emit_deprecation(self::class);
+        parent::__construct($provider, $action);
+    }
 }

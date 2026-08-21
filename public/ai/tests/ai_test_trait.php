@@ -30,8 +30,9 @@ trait ai_test_trait {
      *
      * @param array $actions A set of actions to configure the provider with.
      * @param string $providerclass
+     * @param bool $disableunconfiguredactions Whether to explicitly disable supported actions not listed in $actions.
      */
-    private function create_ai_provider(array $actions, $providerclass): void {
+    private function create_ai_provider(array $actions, $providerclass, bool $disableunconfiguredactions = false): void {
         global $DB;
 
         $actionconfig = [];
@@ -45,6 +46,15 @@ trait ai_test_trait {
                     'systeminstruction' => 'test',
                 ],
             ];
+        }
+
+        if ($disableunconfiguredactions) {
+            foreach ($providerclass::get_action_list() as $actionclass) {
+                $actionconfig[$actionclass] ??= [
+                    'enabled' => false,
+                    'settings' => [],
+                ];
+            }
         }
 
         $config = ['apikey' => 'test'];

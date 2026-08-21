@@ -1,0 +1,46 @@
+issueNumber: MDL-89359
+notes:
+  core_ai:
+    - message: >-
+        The new `core_ai\aiactions\supported_actions` class is the registry of
+        the AI actions supported by the site, resolved through `core\di`. Its
+        `get_actions_from_model_capabilities()` method returns the actions whose
+        required model capabilities are all in the given list.
+      type: improved
+    - message: >-
+        The new `core_ai\aimodel\model_capability` enum describes what an AI model
+        can do (`OUTPUT_TEXT`, `OUTPUT_IMAGE` and `TOOL_CALLING`).
+      type: improved
+    - message: >-
+        The new `core_ai\hook\after_supported_ai_actions_registration` hook allows
+        plugins to register their own AI actions in the supported actions
+        registry. Register a callback in `db/hooks.php` and call
+        `$hook->add_action(\mod_example\aiactions\example_action::class);` from it.
+      type: improved
+    - message: >-
+        The new static `core_ai\aiactions\base::required_model_capabilities()`
+        method returns the `core_ai\aimodel\model_capability` values an action
+        needs. It returns an empty array by default.
+      type: improved
+    - message: >-
+        The `process_explain_text` and `process_summarise_text` classes of all
+        the AI provider plugins (`aiprovider_anthropic`, `aiprovider_awsbedrock`,
+        `aiprovider_azureai`, `aiprovider_deepseek`, `aiprovider_gemini`,
+        `aiprovider_ollama` and `aiprovider_openai`) have been deprecated. Use the
+        `process_generate_text` class of the same provider instead. They will be
+        removed as part of MDL-89715.
+      type: deprecated
+    - message: >-
+        The core AI providers now resolve their `get_action_list()` through
+        `core_ai\aiactions\supported_actions`. Third-party AI actions must be
+        registered through the `core_ai\hook\after_supported_ai_actions_registration`
+        hook and implement `required_model_capabilities()` to be listed by
+        providers. Actions that do not declare any capability are never listed.
+      type: changed
+    - message: >-
+        `core_ai\manager` now resolves the provider processor from the model
+        capabilities required by the action instead of the action name. AI
+        provider plugins must implement `process_generate_text` to process text
+        actions and `process_generate_image` to process image actions;
+        `process_<action name>` classes are no longer used.
+      type: changed

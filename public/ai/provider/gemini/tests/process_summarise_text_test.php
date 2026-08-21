@@ -85,6 +85,7 @@ final class process_summarise_text_test extends \advanced_testcase {
      */
     public function test_create_request_object(): void {
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request_object');
@@ -111,6 +112,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request_object');
@@ -134,6 +136,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request_object');
@@ -154,6 +157,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         $responses = $this->get_error_responses();
 
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'handle_api_error');
 
         foreach ($responses as $status => $response) {
@@ -181,6 +185,7 @@ final class process_summarise_text_test extends \advanced_testcase {
 
         // We're testing a private method, so we need to set up reflector magic.
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'handle_api_success');
 
         $result = $method->invoke($processor, $response);
@@ -209,6 +214,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
 
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'query_ai_api');
         $result = $method->invoke($processor);
 
@@ -226,6 +232,7 @@ final class process_summarise_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_success(): void {
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'prepare_response');
@@ -255,6 +262,7 @@ final class process_summarise_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_error(): void {
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'prepare_response');
@@ -293,6 +301,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
 
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
 
         $this->assertInstanceOf(\core_ai\aiactions\responses\response_base::class, $result);
@@ -324,6 +333,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
 
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
 
         $this->assertInstanceOf(\core_ai\aiactions\responses\response_base::class, $result);
@@ -378,6 +388,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             $this->responsebodyjson,
         ));
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertTrue($result->get_success());
 
@@ -391,6 +402,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
         $this->create_action($user1->id);
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertEquals(429, $result->get_errorcode());
         $this->assertEquals(
@@ -410,6 +422,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             $this->responsebodyjson,
         ));
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertTrue($result->get_success());
 
@@ -425,6 +438,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
         $this->create_action($user1->id);
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertTrue($result->get_success());
     }
@@ -474,6 +488,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             $this->responsebodyjson,
         ));
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertTrue($result->get_success());
 
@@ -487,6 +502,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
         $this->create_action($user1->id);
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertEquals(429, $result->get_errorcode());
         $this->assertEquals(
@@ -506,6 +522,7 @@ final class process_summarise_text_test extends \advanced_testcase {
             $this->responsebodyjson,
         ));
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertFalse($result->get_success());
 
@@ -521,6 +538,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         ));
         $this->create_action($user1->id);
         $processor = new process_summarise_text($provider, $this->action);
+        $this->assertDebuggingCalled();
         $result = $processor->process();
         $this->assertTrue($result->get_success());
     }

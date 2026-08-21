@@ -71,6 +71,7 @@ final class process_summarise_text_test extends \advanced_testcase {
         $mock->append(new Response(200, ['Content-Type' => 'application/json'], $this->responsebodyjson));
 
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'query_ai_api');
         $result = $method->invoke($processor);
 
@@ -83,6 +84,7 @@ final class process_summarise_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_success(): void {
         $processor = new process_summarise_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'prepare_response');
 
         $response = [

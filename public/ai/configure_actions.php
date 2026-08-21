@@ -46,10 +46,15 @@ if (empty($returnurl)) {
 $customdata['returnurl'] = $returnurl;
 
 $manager = \core\di::get(\core_ai\manager::class);
-$providerrecord = $manager->get_provider_record(['id' => $id], MUST_EXIST);
+$manager->get_provider_record(['id' => $id], MUST_EXIST);
 
-$actionconfig = json_decode($providerrecord->actionconfig, true, 512, JSON_THROW_ON_ERROR);
-$actionconfig = $actionconfig[$action];
+if (!in_array($action, \core_ai\manager::get_supported_actions($provider), true)) {
+    throw new moodle_exception('invalidparameter', 'debug');
+}
+
+$providerinstances = $manager->get_provider_instances(['id' => $id]);
+$providerinstance = reset($providerinstances);
+$actionconfig = $providerinstance->actionconfig[$action];
 
 $customdata['actionconfig'] = $actionconfig;
 $customdata['providername'] = $provider;
@@ -84,8 +89,6 @@ if ($data = $mform->get_data()) {
     $manager = \core\di::get(\core_ai\manager::class);
     $aiprovider = $data->provider;
     unset($data->provider, $data->id, $data->action, $data->returnurl, $data->submitbutton);
-    $providerinstance = $manager->get_provider_instances(['id' => $id]);
-    $providerinstance = reset($providerinstance);
     $actionconfig = $providerinstance->actionconfig;
 
     // Merge existing settings with new ones.

@@ -32,7 +32,7 @@ Feature: Configure Anthropic Claude API provider
     Then I should see "Anthropic test disabled."
 
   @javascript
-  Scenario: Anthropic Claude provider only shows text actions (no image generation)
+  Scenario: Anthropic Claude provider only shows text actions with no image generation
     Given the following "core_ai > ai providers" exist:
       | provider             | name           | enabled | apikey           |
       | aiprovider_anthropic | Anthropic test | 1       | test_api_key_123 |

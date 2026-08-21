@@ -37,7 +37,7 @@ class action_generate_image_form extends action_form {
         $mform->addElement(
             'text',
             'endpoint',
-            get_string("action:{$this->actionname}:endpoint", 'aiprovider_openai'),
+            get_string($this->get_action_string_id('endpoint', 'generate_image'), 'aiprovider_openai'),
             'maxlength="255" size="30"',
         );
         $mform->setType('endpoint', PARAM_URL);

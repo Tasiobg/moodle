@@ -31,7 +31,6 @@ class action_generate_text_form extends action_settings_form {
         $mform = $this->_form;
         $actionconfig = $this->_customdata['actionconfig']['settings'] ?? [];
         $returnurl = $this->_customdata['returnurl'] ?? null;
-        $actionname = $this->_customdata['actionname'];
         $action = $this->_customdata['action'];
         $providerid = $this->_customdata['providerid'] ?? 0;
 
@@ -39,19 +38,19 @@ class action_generate_text_form extends action_settings_form {
         $mform->addElement(
             'text',
             'deployment',
-            get_string("action:{$actionname}:deployment", 'aiprovider_azureai'),
+            get_string($this->get_action_string_id('deployment', 'generate_text'), 'aiprovider_azureai'),
             'maxlength="255" size="20"',
         );
         $mform->setType('deployment', PARAM_TEXT);
         $mform->addRule('deployment', null, 'required', null, 'client');
         $mform->setDefault('deployment', $actionconfig['deployment'] ?? '');
-        $mform->addHelpButton('deployment', "action:{$actionname}:deployment", 'aiprovider_azureai');
+        $mform->addHelpButton('deployment', $this->get_action_string_id('deployment', 'generate_text'), 'aiprovider_azureai');
 
         // Add API version.
         $mform->addElement(
             'text',
             'apiversion',
-            get_string("action:{$actionname}:apiversion", 'aiprovider_azureai'),
+            get_string($this->get_action_string_id('apiversion', 'generate_text'), 'aiprovider_azureai'),
             'maxlength="255" size="30"',
         );
         $mform->setType('apiversion', PARAM_TEXT);
@@ -62,12 +61,16 @@ class action_generate_text_form extends action_settings_form {
         $mform->addElement(
             'textarea',
             'systeminstruction',
-            get_string("action:{$actionname}:systeminstruction", 'aiprovider_azureai'),
+            get_string($this->get_action_string_id('systeminstruction', 'generate_text'), 'aiprovider_azureai'),
             'wrap="virtual" rows="5" cols="20"',
         );
         $mform->setType('systeminstruction', PARAM_TEXT);
         $mform->setDefault('systeminstruction', $actionconfig['systeminstruction'] ?? $action::get_system_instruction());
-        $mform->addHelpButton('systeminstruction', "action:{$actionname}:systeminstruction", 'aiprovider_azureai');
+        $mform->addHelpButton(
+            'systeminstruction',
+            $this->get_action_string_id('systeminstruction', 'generate_text'),
+            'aiprovider_azureai',
+        );
 
         if ($returnurl) {
             $mform->addElement('hidden', 'returnurl', $returnurl);

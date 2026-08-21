@@ -16,6 +16,7 @@
 
 namespace aiprovider_gemini\form;
 
+use aiprovider_gemini\aimodel\gemini_base;
 use aiprovider_gemini\helper;
 use core_ai\form\action_settings_form;
 
@@ -161,8 +162,6 @@ class action_form extends action_settings_form {
         global $PAGE;
         $PAGE->requires->js_call_amd('aiprovider_gemini/modelchooser', 'init');
         $mform = $this->_form;
-        $actionname = $this->actionname;
-
         // Determine which model to use as the default.
         if (
             !empty($this->actionconfig['model']) &&
@@ -173,7 +172,7 @@ class action_form extends action_settings_form {
         ) {
             $defaultmodel = 'custom';
         } else if (empty($this->actionconfig['model'])) {
-            $defaultmodel = ($actionname === 'generate_image') ? 'gemini-3.1-flash-image' : 'gemini-2.5-flash';
+            $defaultmodel = ($modeltype === gemini_base::MODEL_TYPE_IMAGE) ? 'gemini-3.1-flash-image' : 'gemini-2.5-flash';
         } else {
             $defaultmodel = $this->actionconfig['model'];
         }
@@ -184,18 +183,21 @@ class action_form extends action_settings_form {
             $this->storedmodelsettings = [$modeltemplate => $this->storedmodelsettings[$modeltemplate]];
         }
 
+        $fallbackactionname = ($modeltype === gemini_base::MODEL_TYPE_IMAGE) ? 'generate_image' : 'generate_text';
+        $modelstringid = $this->get_action_string_id('model', $fallbackactionname);
+
         // Model chooser.
         $mform->addElement(
             'select',
             'modeltemplate',
-            get_string("action:{$this->actionname}:model", 'aiprovider_gemini'),
+            get_string($modelstringid, 'aiprovider_gemini'),
             $this->get_model_list($modeltype),
             ['data-modelchooser-field' => 'selector', 'data-storedmodelsettings' => json_encode($this->storedmodelsettings)],
         );
         $mform->setType('modeltemplate', PARAM_TEXT);
         $mform->addRule('modeltemplate', null, 'required', null, 'client');
         $mform->setDefault('modeltemplate', $defaultmodel);
-        $mform->addHelpButton('modeltemplate', "action:{$this->actionname}:model", 'aiprovider_gemini');
+        $mform->addHelpButton('modeltemplate', $modelstringid, 'aiprovider_gemini');
 
         $mform->addElement('hidden', 'model', $defaultmodel);
         $mform->setType('model', PARAM_TEXT);

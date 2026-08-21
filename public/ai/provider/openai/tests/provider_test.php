@@ -16,6 +16,15 @@
 
 namespace aiprovider_openai;
 
+use core_ai\aiactions\explain_text;
+use core_ai\aiactions\generate_image;
+use core_ai\aiactions\generate_text;
+use core_ai\aiactions\summarise_text;
+use core_ai\tests\aiactions\fixtures\featureless_action;
+use core_ai\tests\aiactions\fixtures\image_feature_action;
+use core_ai\tests\aiactions\fixtures\text_feature_action;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
  * Test OpenAI provider methods.
  *
@@ -25,7 +34,6 @@ namespace aiprovider_openai;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\aiprovider_openai\provider::class)]
 final class provider_test extends \advanced_testcase {
-
     /** @var \core_ai\manager */
     private $manager;
 
@@ -52,12 +60,42 @@ final class provider_test extends \advanced_testcase {
      */
     public function test_get_action_list(): void {
         $actionlist = $this->provider->get_action_list();
-        $this->assertIsArray($actionlist);
-        $this->assertCount(4, $actionlist);
-        $this->assertContains(\core_ai\aiactions\generate_text::class, $actionlist);
-        $this->assertContains(\core_ai\aiactions\generate_image::class, $actionlist);
-        $this->assertContains(\core_ai\aiactions\summarise_text::class, $actionlist);
-        $this->assertContains(\core_ai\aiactions\explain_text::class, $actionlist);
+        $this->assertSame([
+            explain_text::class,
+            generate_image::class,
+            generate_text::class,
+            summarise_text::class,
+        ], $actionlist);
+    }
+
+    /**
+     * Data provider for test_get_action_setting_defaults_by_capability.
+     *
+     * @return \Generator
+     */
+    public static function action_setting_defaults_provider(): \Generator {
+        yield 'core text' => [generate_text::class, 'gpt-4o'];
+        yield 'core image' => [generate_image::class, 'gpt-image-1.5'];
+        yield 'custom text' => [text_feature_action::class, 'gpt-4o'];
+        yield 'custom image' => [image_feature_action::class, 'gpt-image-1.5'];
+        yield 'no capabilities' => [featureless_action::class, null];
+    }
+
+    /**
+     * Test the action setting defaults depend on the action model capabilities.
+     *
+     * @param string $action The action class name.
+     * @param string|null $model The expected default model, or null when the action has no settings.
+     */
+    #[DataProvider('action_setting_defaults_provider')]
+    public function test_get_action_setting_defaults_by_capability(string $action, ?string $model): void {
+        $defaults = provider::get_action_setting_defaults($action);
+
+        if ($model === null) {
+            $this->assertSame([], $defaults);
+        } else {
+            $this->assertSame($model, $defaults['model']);
+        }
     }
 
     /**
@@ -95,7 +133,7 @@ final class provider_test extends \advanced_testcase {
         $quality = 'hd';
         $numimages = 1;
         $style = 'vivid';
-        $action = new \core_ai\aiactions\generate_image(
+        $action = new generate_image(
             contextid: $contextid,
             userid: $userid,
             prompttext: $prompttext,
@@ -119,7 +157,7 @@ final class provider_test extends \advanced_testcase {
         );
 
         // Change user id to make a request for a different user, should pass (4 requests for global rate).
-        $action = new \core_ai\aiactions\generate_image(
+        $action = new generate_image(
             contextid: $contextid,
             userid: 2,
             prompttext: $prompttext,

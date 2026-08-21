@@ -93,7 +93,6 @@ class set_action extends external_api {
         if (!class_exists($actionclass) || !is_a($actionclass, \core_ai\aiactions\base::class, true)) {
             throw new \coding_exception("Action class does not exist or is not valid: {$actionclass}");
         }
-
         $actionname = $actionclass::get_name();
 
         if (!empty($state)) {

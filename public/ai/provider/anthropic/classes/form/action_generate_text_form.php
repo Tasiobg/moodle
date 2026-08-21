@@ -39,7 +39,7 @@ class action_generate_text_form extends action_form {
         $mform->addElement(
             'text',
             'endpoint',
-            get_string("action:{$this->actionname}:endpoint", 'aiprovider_anthropic'),
+            get_string($this->get_action_string_id('endpoint', 'generate_text'), 'aiprovider_anthropic'),
             ['maxlength' => '255', 'size' => '50'],
         );
         $mform->setType('endpoint', PARAM_URL);
@@ -54,13 +54,17 @@ class action_generate_text_form extends action_form {
         $mform->addElement(
             'textarea',
             'systeminstruction',
-            get_string("action:{$this->actionname}:systeminstruction", 'aiprovider_anthropic'),
+            get_string($this->get_action_string_id('systeminstruction', 'generate_text'), 'aiprovider_anthropic'),
             'wrap="virtual" rows="5" cols="20"',
         );
         $mform->setType('systeminstruction', PARAM_TEXT);
         $defaultinstruction = $this->actionconfig['systeminstruction'] ?? $this->action::get_system_instruction();
         $mform->setDefault('systeminstruction', $defaultinstruction);
-        $mform->addHelpButton('systeminstruction', "action:{$this->actionname}:systeminstruction", 'aiprovider_anthropic');
+        $mform->addHelpButton(
+            'systeminstruction',
+            $this->get_action_string_id('systeminstruction', 'generate_text'),
+            'aiprovider_anthropic',
+        );
 
         if ($this->returnurl) {
             $mform->addElement('hidden', 'returnurl', $this->returnurl);

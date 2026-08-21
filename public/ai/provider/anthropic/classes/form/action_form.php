@@ -108,18 +108,19 @@ class action_form extends action_settings_form {
         $storedmodel = $this->actionconfig['model'] ?? helper::get_default_model();
         $iscustom = !array_key_exists($storedmodel, $modellist);
         $defaulttemplate = $iscustom ? custommodel::MODEL_NAME : $storedmodel;
+        $modelstringid = $this->get_action_string_id('model', 'generate_text');
 
         $mform->addElement(
             'select',
             'modeltemplate',
-            get_string("action:{$this->actionname}:model", 'aiprovider_anthropic'),
+            get_string($modelstringid, 'aiprovider_anthropic'),
             $modellist,
             ['data-modelchooser-field' => 'selector'],
         );
         $mform->setType('modeltemplate', PARAM_TEXT);
         $mform->addRule('modeltemplate', null, 'required', null, 'client');
         $mform->setDefault('modeltemplate', $defaulttemplate);
-        $mform->addHelpButton('modeltemplate', "action:{$this->actionname}:model", 'aiprovider_anthropic');
+        $mform->addHelpButton('modeltemplate', $modelstringid, 'aiprovider_anthropic');
 
         $mform->addElement('hidden', 'model', $storedmodel);
         $mform->setType('model', PARAM_TEXT);

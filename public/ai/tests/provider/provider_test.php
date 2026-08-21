@@ -16,6 +16,7 @@
 
 namespace core_ai\provider;
 
+use aiprovider_openai\provider as openai_provider;
 use core_ai\aiactions\generate_image;
 use core_ai\aiactions\generate_text;
 use core_ai\aiactions\responses\response_generate_image;
@@ -28,6 +29,7 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\request\content_writer;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for \core_ai\provider
@@ -60,6 +62,105 @@ final class provider_test extends \advanced_testcase {
                 name: 'dummy',
                 config: $config,
         );
+    }
+
+    /**
+     * Test provider action defaults are available for newly registered actions.
+     */
+    public function test_action_config_merges_current_defaults(): void {
+        $this->resetAfterTest();
+
+        $savedactionconfig = [
+            generate_text::class => [
+                'enabled' => false,
+                'settings' => ['model' => 'saved-model'],
+            ],
+        ];
+        $provider = new openai_provider(
+            enabled: true,
+            name: 'test provider',
+            config: '{}',
+            actionconfig: json_encode($savedactionconfig),
+        );
+        $defaultactionconfig = openai_provider::initialise_action_settings();
+
+        $this->assertFalse($provider->actionconfig[generate_text::class]['enabled']);
+        $this->assertSame('saved-model', $provider->actionconfig[generate_text::class]['settings']['model']);
+        $this->assertSame(
+            $defaultactionconfig[generate_image::class],
+            $provider->actionconfig[generate_image::class],
+        );
+    }
+
+    /**
+     * Data provider for test_action_config_normalises_non_array_json.
+     *
+     * @return \Generator
+     */
+    public static function non_array_actionconfig_provider(): \Generator {
+        yield 'null' => ['null'];
+        yield 'boolean' => ['true'];
+        yield 'number' => ['42'];
+        yield 'string' => ['"invalid"'];
+    }
+
+    /**
+     * Test non-array persisted action configurations use the provider defaults.
+     *
+     * @param string $actionconfig The persisted action configuration.
+     */
+    #[DataProvider('non_array_actionconfig_provider')]
+    public function test_action_config_normalises_non_array_json(string $actionconfig): void {
+        $provider = new openai_provider(
+            enabled: true,
+            name: 'test provider',
+            config: '{}',
+            actionconfig: $actionconfig,
+        );
+
+        $this->assertSame(openai_provider::initialise_action_settings(), $provider->actionconfig);
+    }
+
+    /**
+     * Data provider for test_get_action_settings_without_customdata.
+     *
+     * @return \Generator
+     */
+    public static function core_provider_classes_provider(): \Generator {
+        yield 'anthropic' => [\aiprovider_anthropic\provider::class];
+        yield 'awsbedrock' => [\aiprovider_awsbedrock\provider::class];
+        yield 'azureai' => [\aiprovider_azureai\provider::class];
+        yield 'deepseek' => [\aiprovider_deepseek\provider::class];
+        yield 'gemini' => [\aiprovider_gemini\provider::class];
+        yield 'ollama' => [\aiprovider_ollama\provider::class];
+        yield 'openai' => [openai_provider::class];
+    }
+
+    /**
+     * Test the action settings forms can be built and finalised without custom data, as the action management table does.
+     *
+     * @param string $providerclass The provider class name.
+     */
+    #[DataProvider('core_provider_classes_provider')]
+    public function test_get_action_settings_without_customdata(string $providerclass): void {
+        $hookplugins = [];
+        $this->redirectHook(
+            \core_ai\hook\after_ai_action_settings_form_hook::class,
+            function (\core_ai\hook\after_ai_action_settings_form_hook $hook) use (&$hookplugins): void {
+                $hookplugins[] = $hook->plugin;
+            },
+        );
+
+        $actions = $providerclass::get_action_list();
+        foreach ($actions as $action) {
+            $form = $providerclass::get_action_settings($action);
+            $this->assertInstanceOf(\core_ai\form\action_settings_form::class, $form);
+            // Validating the form runs definition_after_data(), which dispatches the settings form hook.
+            $form->is_validated();
+        }
+
+        $component = \core\component::get_component_from_classname($providerclass);
+        $this->assertSame(array_fill(0, count($actions), $component), $hookplugins);
     }
 
     /**

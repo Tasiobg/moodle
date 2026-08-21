@@ -63,7 +63,15 @@ abstract class provider {
         if ($actionconfig == '') {
             $this->actionconfig = static::initialise_action_settings();
         } else {
-            $this->actionconfig = json_decode($actionconfig, true);
+            $storedactionconfig = json_decode($actionconfig, true);
+            if (!is_array($storedactionconfig)) {
+                $storedactionconfig = [];
+            }
+            // Only actions registered after this instance was configured need their defaults.
+            foreach (static::get_action_list() as $action) {
+                $storedactionconfig[$action] ??= static::get_default_action_config($action);
+            }
+            $this->actionconfig = $storedactionconfig;
         }
     }
 
@@ -85,12 +93,22 @@ abstract class provider {
         $actions = static::get_action_list();
         $actionconfig = [];
         foreach ($actions as $action) {
-            $actionconfig[$action] = [
-                'enabled' => true,
-                'settings' => static::get_action_setting_defaults($action),
-            ];
+            $actionconfig[$action] = static::get_default_action_config($action);
         }
         return $actionconfig;
+    }
+
+    /**
+     * Get the default configuration for an action.
+     *
+     * @param string $action The action class name.
+     * @return array The default action configuration.
+     */
+    protected static function get_default_action_config(string $action): array {
+        return [
+            'enabled' => true,
+            'settings' => static::get_action_setting_defaults($action),
+        ];
     }
 
     /**

@@ -169,7 +169,7 @@ class aiprovider_action_management_table extends flexible_table implements dynam
                 'value' => $row->action,
                 'toggle-method' => $this->get_toggle_service(),
                 'action' => 'togglestate',
-                'plugin' => $this->pluginname . "-" . $row->action,
+                'plugin' => $this->pluginname . '-' . $row->action,
                 'state' => $enabled ? 1 : 0,
             ],
             'title' => $labelstr,

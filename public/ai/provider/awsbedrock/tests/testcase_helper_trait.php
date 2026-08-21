@@ -197,6 +197,7 @@ trait testcase_helper_trait {
             ->setConstructorArgs([$provider, $this->action])
             ->onlyMethods(['query_ai_api'])
             ->getMock();
+        $this->assertDebuggingCalled();
 
         // Mock `query_ai_api()` to return the predefined response.
         if ($success) {

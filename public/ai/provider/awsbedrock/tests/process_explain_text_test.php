@@ -88,6 +88,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request');
@@ -112,6 +113,7 @@ final class process_explain_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a protected method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request');
@@ -132,6 +134,7 @@ final class process_explain_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'create_request');
         $request = $method->invoke($processor);
 
@@ -157,6 +160,7 @@ final class process_explain_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a protected method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_request');
@@ -188,6 +192,7 @@ final class process_explain_text_test extends \advanced_testcase {
     public function test_handle_api_error(AwsException $exception, int $expectedstatus): void {
         // Create an instance of the class that processes API errors.
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'handle_api_error');
 
         $result = $method->invoke($processor, $exception);
@@ -201,6 +206,7 @@ final class process_explain_text_test extends \advanced_testcase {
     public function test_handle_api_success(): void {
         // We're testing a protected method, so we need to setup reflector magic.
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'handle_api_success');
 
         $result = $method->invoke($processor, $this->get_mocked_aws_result());
@@ -220,6 +226,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_handle_api_success_with_missing_headers(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'handle_api_success');
         $stream = Utils::streamFor('{
             "output":{
@@ -281,6 +288,7 @@ final class process_explain_text_test extends \advanced_testcase {
 
         // Create an instance of the processor with the mocked provider.
         $processor = new process_explain_text($mockprovider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're testing a protected method, so we need to setup reflector magic.
         $method = new \ReflectionMethod($processor, 'query_ai_api');
@@ -303,6 +311,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_success(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'prepare_response');
@@ -332,6 +341,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_error(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'prepare_response');
@@ -529,6 +539,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_a21_jamba_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_ai21_jamba_request');
@@ -560,6 +571,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_amazon_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_amazon_request');
@@ -591,6 +603,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_anthropic_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_anthropic_request');
@@ -623,6 +636,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_mistral_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_mistral_request');
@@ -656,6 +670,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_create_meta_request(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
 
         // We're working with a private method here, so we need to use reflection.
         $method = new \ReflectionMethod($processor, 'create_meta_request');
@@ -690,6 +705,7 @@ final class process_explain_text_test extends \advanced_testcase {
             ],
         );
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'create_request');
         $request = $method->invoke($processor);
         $body = (object) json_decode($request['body']);

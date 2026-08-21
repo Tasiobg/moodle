@@ -51,12 +51,12 @@ final class process_explain_text_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->responsebodyjson = file_get_contents(self::get_fixture_path('aiprovider_anthropic', 'text_request_success.json'));
         $this->provider = $this->create_provider(
-            actionclass: \core_ai\aiactions\explain_text::class,
+            actionclass: explain_text::class,
             actionconfig: [
                 'systeminstruction' => get_string('action_explain_text_instruction', 'core_ai'),
             ],
         );
-        $this->action = new \core_ai\aiactions\explain_text(
+        $this->action = new explain_text(
             contextid: 1,
             userid: 1,
             prompttext: 'A passage of text to explain.',
@@ -71,6 +71,7 @@ final class process_explain_text_test extends \advanced_testcase {
         $mock->append(new Response(200, ['Content-Type' => 'application/json'], $this->responsebodyjson));
 
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'query_ai_api');
         $result = $method->invoke($processor);
 
@@ -83,6 +84,7 @@ final class process_explain_text_test extends \advanced_testcase {
      */
     public function test_prepare_response_success(): void {
         $processor = new process_explain_text($this->provider, $this->action);
+        $this->assertDebuggingCalled();
         $method = new \ReflectionMethod($processor, 'prepare_response');
 
         $response = [

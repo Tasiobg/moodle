@@ -39,7 +39,7 @@ class action_generate_text_form extends action_form {
         $mform->addElement(
             'text',
             'endpoint',
-            get_string("action:{$this->actionname}:endpoint", 'aiprovider_gemini'),
+            get_string($this->get_action_string_id('endpoint', 'generate_text'), 'aiprovider_gemini'),
             [
                 'maxlength' => '255',
                 'size' => '30',
@@ -54,12 +54,16 @@ class action_generate_text_form extends action_form {
         $mform->addElement(
             'textarea',
             'systeminstruction',
-            get_string("action:{$this->actionname}:systeminstruction", 'aiprovider_gemini'),
+            get_string($this->get_action_string_id('systeminstruction', 'generate_text'), 'aiprovider_gemini'),
             'wrap="virtual" rows="5" cols="20"',
         );
         $mform->setType('systeminstruction', PARAM_TEXT);
         $mform->setDefault('systeminstruction', $actionconfig['systeminstruction'] ?? $this->action::get_system_instruction());
-        $mform->addHelpButton('systeminstruction', "action:{$this->actionname}:systeminstruction", 'aiprovider_gemini');
+        $mform->addHelpButton(
+            'systeminstruction',
+            $this->get_action_string_id('systeminstruction', 'generate_text'),
+            'aiprovider_gemini',
+        );
 
         if ($this->returnurl) {
             $mform->addElement('hidden', 'returnurl', $this->returnurl);

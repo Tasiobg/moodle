@@ -31,7 +31,6 @@ class action_generate_image_form extends action_settings_form {
         $mform = $this->_form;
         $actionconfig = $this->_customdata['actionconfig']['settings'] ?? [];
         $returnurl = $this->_customdata['returnurl'] ?? null;
-        $actionname = $this->_customdata['actionname'];
         $action = $this->_customdata['action'];
         $providerid = $this->_customdata['providerid'] ?? 0;
 
@@ -39,19 +38,19 @@ class action_generate_image_form extends action_settings_form {
         $mform->addElement(
             'text',
             'deployment',
-            get_string("action:{$actionname}:deployment", 'aiprovider_azureai'),
+            get_string($this->get_action_string_id('deployment', 'generate_image'), 'aiprovider_azureai'),
             'maxlength="255" size="20"',
         );
         $mform->setType('deployment', PARAM_TEXT);
         $mform->addRule('deployment', null, 'required', null, 'client');
         $mform->setDefault('deployment', $actionconfig['deployment'] ?? '');
-        $mform->addHelpButton('deployment', "action:{$actionname}:deployment", 'aiprovider_azureai');
+        $mform->addHelpButton('deployment', $this->get_action_string_id('deployment', 'generate_image'), 'aiprovider_azureai');
 
         // Add API version.
         $mform->addElement(
             'text',
             'apiversion',
-            get_string("action:{$actionname}:apiversion", 'aiprovider_azureai'),
+            get_string($this->get_action_string_id('apiversion', 'generate_image'), 'aiprovider_azureai'),
             'maxlength="255" size="30"',
         );
         $mform->setType('apiversion', PARAM_TEXT);

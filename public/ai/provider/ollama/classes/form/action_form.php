@@ -173,18 +173,20 @@ class action_form extends action_settings_form {
             $this->storedmodelsettings = [$modeltemplate => $this->storedmodelsettings[$modeltemplate]];
         }
 
+        $modelstringid = $this->get_action_string_id('model', 'generate_text');
+
         // Model chooser.
         $mform->addElement(
             'select',
             'modeltemplate',
-            get_string("action:{$this->actionname}:model", 'aiprovider_ollama'),
+            get_string($modelstringid, 'aiprovider_ollama'),
             $this->get_model_list($modeltype),
             ['data-modelchooser-field' => 'selector', 'data-storedmodelsettings' => json_encode($this->storedmodelsettings)],
         );
         $mform->setType('modeltemplate', PARAM_TEXT);
         $mform->addRule('modeltemplate', null, 'required', null, 'client');
         $mform->setDefault('modeltemplate', $defaultmodel);
-        $mform->addHelpButton('modeltemplate', "action:{$this->actionname}:model", 'aiprovider_ollama');
+        $mform->addHelpButton('modeltemplate', $modelstringid, 'aiprovider_ollama');
 
         $mform->addElement('hidden', 'model', $this->actionconfig['model'] ?? 'llama3.3');
         $mform->setType('model', PARAM_TEXT);

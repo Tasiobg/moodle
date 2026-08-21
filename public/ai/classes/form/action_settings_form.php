@@ -45,7 +45,7 @@ class action_settings_form extends moodleform {
         // Dispatch a hook for plugins to add their fields.
         $hook = new \core_ai\hook\after_ai_action_settings_form_hook(
             mform: $this->_form,
-            plugin: $this->_customdata['providername'],
+            plugin: $this->get_provider_component(),
         );
         \core\di::get(\core\hook\manager::class)->dispatch($hook);
         // Add action buttons.
@@ -71,6 +71,37 @@ class action_settings_form extends moodleform {
         } else {
             return $data;
         }
+    }
+
+    /**
+     * Get the provider language string identifier for an action setting.
+     *
+     * Actions registered by plugins have no provider-specific strings, so the strings of the
+     * fallback action are used instead.
+     *
+     * @param string $setting The setting name, for example 'model'.
+     * @param string $fallbackactionname The action basename to use when no specific string exists.
+     * @return string The string identifier.
+     */
+    protected function get_action_string_id(string $setting, string $fallbackactionname): string {
+        $identifier = "action:{$this->_customdata['actionname']}:{$setting}";
+        if (get_string_manager()->string_exists($identifier, $this->get_provider_component())) {
+            return $identifier;
+        }
+        return "action:{$fallbackactionname}:{$setting}";
+    }
+
+    /**
+     * Get the provider component that owns this form.
+     *
+     * Callers such as the action management table do not pass the provider name in the custom data,
+     * so the component is resolved from the form class when it is missing.
+     *
+     * @return string|null The provider component, for example 'aiprovider_openai'.
+     */
+    protected function get_provider_component(): ?string {
+        return $this->_customdata['providername']
+            ?? \core\component::get_component_from_classname(static::class);
     }
 
     #[\Override]
