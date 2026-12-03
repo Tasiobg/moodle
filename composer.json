@@ -98,7 +98,9 @@
         "phpxmlrpc/phpxmlrpc": "4.11.6",
         "ralouphie/getallheaders": "3.0.3",
         "league/oauth2-server": "^9.4",
-        "symfony/console": "^7.3"
+        "symfony/console": "^7.3",
+        "symfony/ai-platform": "0.15.0",
+        "symfony/ai-agent": "0.15.0"
     },
     "suggest": {
         "ext-mysqli": "Needed when Moodle uses MySQL or MariaDB database.",
