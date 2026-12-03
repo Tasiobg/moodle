@@ -16,6 +16,8 @@
 
 namespace core;
 
+use core_ai\backend\agent_backend;
+use core_ai\backend\symfony\symfony_agent_backend;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -162,6 +164,9 @@ class di {
 
             // Note: plugin_manager uses a singleton.
             \core\plugin_manager::class => fn() => \core\plugin_manager::instance(),
+
+            // The default AI execution backend.
+            agent_backend::class => \DI\get(symfony_agent_backend::class),
         ]);
 
         // This library is optional, so only add it if it exists. This allows Moodle to be installed without composer.

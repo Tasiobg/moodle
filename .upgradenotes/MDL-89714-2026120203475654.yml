@@ -1,0 +1,15 @@
+issueNumber: MDL-89714
+notes:
+  core_ai:
+    - message: >-
+        The AI subsystem now includes the Symfony AI packages
+        (symfony/ai-platform and symfony/ai-agent) as an internal execution
+        backend, behind the core_ai\backend\agent_backend interface. New Moodle
+        contracts describe AI work without depending on Symfony AI:
+        core_ai\message\message, core_ai\message\message_bag,
+        core_ai\message\role, core_ai\aimodel\model_definition,
+        core_ai\agent_request and core_ai\agent_response. Plugins must use these
+        contracts and must not use Symfony AI classes directly, as only
+        core_ai\backend\symfony may depend on them.
+        core_ai\aimodel\model_capability is now a string-backed enum.
+      type: improved

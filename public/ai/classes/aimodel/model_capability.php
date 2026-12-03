@@ -18,31 +18,34 @@ declare(strict_types=1);
 
 namespace core_ai\aimodel;
 
+use core\exception\coding_exception;
 use core_ai\provider;
 
 /**
  * Capabilities supported by an AI model.
  *
+ * Values mirror the AI backend capability names, but only the backend adapter maps between them.
+ *
  * @package    core_ai
  * @copyright  2026, Aleti Vinod Kumar <vinod.aleti@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-enum model_capability {
-    case OUTPUT_TEXT;
-    case OUTPUT_IMAGE;
-    case TOOL_CALLING;
+enum model_capability: string {
+    case OUTPUT_TEXT = 'output-text';
+    case OUTPUT_IMAGE = 'output-image';
+    case TOOL_CALLING = 'tool-calling';
 
     /**
      * Get the provider processor class for this capability.
      *
-     * @param provider $provider The provider instance.
+     * @param provider $provider
      * @return string The fully qualified processor class name.
      */
     public function get_processor_class(provider $provider): string {
         return match ($this) {
             self::OUTPUT_TEXT => self::build_processor_class($provider, 'process_generate_text'),
             self::OUTPUT_IMAGE => self::build_processor_class($provider, 'process_generate_image'),
-            self::TOOL_CALLING => throw new \coding_exception('Tool calling is not supported yet.'),
+            self::TOOL_CALLING => throw new coding_exception('Tool calling is not supported yet.'),
         };
     }
 
