@@ -146,7 +146,9 @@ class base {
             404 => get_string('error:404', 'core_ai'),
             429 => get_string('error:429', 'core_ai'),
             500 => get_string('error:500', 'core_ai'),
+            502 => get_string('error:502', 'core_ai'),
             503 => get_string('error:503', 'core_ai'),
+            504 => get_string('error:504', 'core_ai'),
         ];
 
         return $errordescription[$errorcode] ?? get_string('error:unknown', 'core_ai');

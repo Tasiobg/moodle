@@ -125,9 +125,10 @@ final class symfony_agent_backend_test extends advanced_testcase {
      *
      * @param Throwable $exception
      * @param int $expectedcode
+     * @param string $expecteddescription
      */
     #[DataProvider('service_error_provider')]
-    public function test_run_service_error(Throwable $exception, int $expectedcode): void {
+    public function test_run_service_error(Throwable $exception, int $expectedcode, string $expecteddescription): void {
         global $CFG;
 
         $this->resetAfterTest();
@@ -137,7 +138,7 @@ final class symfony_agent_backend_test extends advanced_testcase {
 
         $this->assertFalse($response->success);
         $this->assertSame($expectedcode, $response->errorcode);
-        $this->assertStringStartsWith("{$expectedcode}: ", $response->error);
+        $this->assertSame("{$expectedcode}: {$expecteddescription}", $response->error);
         $this->assertSame($exception->getMessage(), $response->errormessage);
         $this->assertSame('mock-model', $response->model);
         $this->assertCount(2, $response->messages);
@@ -199,18 +200,21 @@ final class symfony_agent_backend_test extends advanced_testcase {
     /**
      * Data provider for service errors.
      *
-     * @return array<string, array{0: Throwable, 1: int}>
+     * @return array<string, array{0: Throwable, 1: int, 2: string}>
      */
     public static function service_error_provider(): array {
         return [
-            'bad request' => [new BadRequestException('Bad request'), 400],
-            'invalid request' => [new InvalidRequestException('Invalid request'), 400],
-            'content filter' => [new ContentFilterException('Content filtered'), 400],
-            'context size' => [new ExceedContextSizeException('Context too large'), 400],
-            'authentication' => [new AuthenticationException('Unauthorised'), 401],
-            'model not found' => [new ModelNotFoundException('Model not found'), 404],
-            'rate limit' => [new RateLimitExceededException(errorMessage: 'Rate limited'), 429],
-            'server error' => [new ServerException(503, 'Server error'), 500],
+            'bad request' => [new BadRequestException('Bad request'), 400, 'Bad request'],
+            'invalid request' => [new InvalidRequestException('Invalid request'), 400, 'Bad request'],
+            'content filter' => [new ContentFilterException('Content filtered'), 400, 'Bad request'],
+            'context size' => [new ExceedContextSizeException('Context too large'), 400, 'Bad request'],
+            'authentication' => [new AuthenticationException('Unauthorised'), 401, 'Unauthorised'],
+            'model not found' => [new ModelNotFoundException('Model not found'), 404, 'Not found'],
+            'rate limit' => [new RateLimitExceededException(errorMessage: 'Rate limited'), 429, 'Too many requests'],
+            'server error' => [new ServerException(503, 'Server error'), 503, 'Service unavailable'],
+            'bad gateway' => [new ServerException(502, 'Bad gateway'), 502, 'Bad gateway'],
+            'gateway timeout' => [new ServerException(504, 'Gateway timeout'), 504, 'Gateway timeout'],
+            'server error without status' => [new ServerException(errorMessage: 'Server error'), 500, 'Internal server error'],
         ];
     }
 }

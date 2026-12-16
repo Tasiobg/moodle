@@ -30,6 +30,7 @@ use Symfony\AI\Platform\Exception\ExceedContextSizeException;
 use Symfony\AI\Platform\Exception\InvalidRequestException;
 use Symfony\AI\Platform\Exception\ModelNotFoundException;
 use Symfony\AI\Platform\Exception\RateLimitExceededException;
+use Symfony\AI\Platform\Exception\ServerException;
 use Symfony\AI\Platform\Message\Message as symfony_message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\Result\ResultInterface;
@@ -118,6 +119,7 @@ final class response_adapter {
             $exception instanceof InvalidRequestException,
             $exception instanceof ContentFilterException,
             $exception instanceof ExceedContextSizeException => 400,
+            $exception instanceof ServerException => $exception->getStatusCode() ?? 500,
             default => 500,
         };
 
