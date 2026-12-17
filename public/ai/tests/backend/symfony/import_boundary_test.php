@@ -47,10 +47,25 @@ final class import_boundary_test extends advanced_testcase {
     public function test_symfony_ai_is_only_used_by_the_bridge(): void {
         global $CFG;
 
-        $dirroot = str_replace('\\', '/', $CFG->dirroot) . '/';
+        $dirroot = str_replace('\\', '/', realpath($CFG->dirroot)) . '/';
+        $thirdparty = $this->get_third_party_library_paths();
         $directories = new RecursiveCallbackFilterIterator(
             new RecursiveDirectoryIterator($dirroot, FilesystemIterator::SKIP_DOTS),
-            fn(SplFileInfo $file): bool => !$file->isDir() || !in_array($file->getFilename(), ['.git', 'node_modules', 'vendor']),
+            function(SplFileInfo $file) use ($thirdparty): bool {
+                if (!$file->isDir()) {
+                    return true;
+                }
+                if (in_array($file->getFilename(), ['.git', 'node_modules', 'vendor'])) {
+                    return false;
+                }
+                $path = str_replace('\\', '/', $file->getPathname());
+                foreach ($thirdparty as $librarypath) {
+                    if ($path === $librarypath || str_starts_with($path, $librarypath . '/')) {
+                        return false;
+                    }
+                }
+                return true;
+            },
         );
 
         $violations = [];
@@ -71,5 +86,30 @@ final class import_boundary_test extends advanced_testcase {
         }
 
         $this->assertSame([], $violations, 'Only core_ai\\backend\\symfony may use Symfony AI classes.');
+    }
+
+    /**
+     * Returns the absolute paths of libraries declared in the core third-party libraries manifest.
+     *
+     * @return string[]
+     */
+    private function get_third_party_library_paths(): array {
+        global $CFG;
+
+        $manifest = $CFG->libdir . '/thirdpartylibs.xml';
+        $libraries = simplexml_load_file($manifest);
+        if ($libraries === false) {
+            return [];
+        }
+
+        $paths = [];
+        foreach ($libraries->library as $library) {
+            $path = realpath(dirname($manifest) . '/' . $library->location);
+            if ($path !== false) {
+                $paths[] = str_replace('\\', '/', $path);
+            }
+        }
+
+        return $paths;
     }
 }
